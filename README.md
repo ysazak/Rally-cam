@@ -22,8 +22,8 @@ Version 3 adds a hard court with a sunset panorama and modeled courtside equipme
 
 1. Place the laptop on a stable surface. Clear the full reach of your arm and racket in every direction, including overhead, away from people, pets and the laptop. Use controlled, compact strokes. The game cannot check room clearance.
 2. Select a mode and difficulty or drill, then press the start button. Select your racket hand. **Manual** lets you move in every direction. For a smaller room, select **Small** in Settings or switch to **Automatic** footwork. During a match you can switch at the top right.
-3. Choose **Enable camera** and allow access. Stand facing the laptop in even light. Keep your head, hips and racket hand visible. Hold still near the center for about a second. Choose **Recenter** if you move the laptop.
-4. Check the miniature court under the camera. White shows your position and cyan shows your target. Try a short swing to check the detected shot and power. Raise your free hand above your shoulder for a little over a second to start or click the start button.
+3. Open **How to calibrate** for an illustrated guide, then choose **Enable camera** and allow access. Face the lens in even light, starting about 2 m (6 ft) away. Stand between the brackets and keep your racket hand slightly away from your waist. When **Shoulders**, **Hips** and your racket wrist are checked, hold still for one second. No swing is needed. If the bar stops, follow the cue under the video. A short missed detection pauses the hold. After 12 seconds you can also choose **Restart camera**. Choose **Recenter** if you move the laptop.
+4. When the screen says **Camera ready**, check the miniature court. White shows your position and cyan shows your target. Try a short swing to check the detected shot and power. Raise your free hand above your shoulder for a little over a second to start or click the start button.
 5. The video label shows **Rim tracked**, **Tape tracked** or **Wrist tracking**. Optional bright pink tape on the racket tip helps against a plain background. A single webcam cannot measure the true impact position, spin or racket speed precisely. Power and timing are in-game estimates. Avoid full-force swings.
 
 ## Move and place shots
@@ -52,7 +52,7 @@ For the Chromium browser checks, create a scratch folder and run the development
 - `node tests/smoke.js` checks the real renderer and keyboard play.
 - `node tests/controls.js` checks diagonal movement, independent aim, trajectory changes and shot selection in 3D.
 - `node tests/touch.js` checks left-handed touch controls in portrait orientation.
-- `node tests/flows.js` substitutes a pose sequence and a lightweight renderer for repeatable gesture and mode tests.
+- `node tests/flows.js` uses simulated poses and a lightweight renderer to check calibration help, camera restart, gestures and game modes.
 - `node tests/camera.js path/to/person.jpg` runs the real model on a simulated camera showing a front-facing person. The test fixture used during development is the [MediaPipe sample](https://storage.googleapis.com/mediapipe-assets/pose.jpg).
 
 ## Credits

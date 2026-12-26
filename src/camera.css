@@ -1,0 +1,451 @@
+.camera-help {
+  font-size: 14px;
+  font-weight: 650;
+  gap: 7px;
+  color: #b6e5ff;
+  padding: 7px 0;
+  margin: -12px 0 0;
+}
+.camera-help svg {
+  width: 18px;
+  height: 18px;
+}
+.camera-help:hover {
+  color: var(--lime);
+}
+#connecting {
+  color: var(--lime);
+  margin-bottom: 0;
+}
+#calibrationHelp {
+  width: min(700px, calc(100% - 24px));
+}
+#calibrationHelp::backdrop {
+  background: #020913ad;
+  backdrop-filter: blur(7px);
+}
+.help-layout {
+  display: grid;
+  grid-template-columns: minmax(185px, 0.7fr) 1.15fr;
+  align-items: center;
+  gap: 24px;
+}
+.stance {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: var(--border);
+  background: radial-gradient(ellipse at 50% 70%, #376189, #10243f 85%);
+}
+.help-layout ol {
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+  color: #d3dded;
+  font-size: 14px;
+  line-height: 1.46;
+}
+.help-layout li {
+  position: relative;
+  padding-left: 36px;
+  counter-increment: step;
+}
+.help-layout li + li {
+  margin-top: 15px;
+}
+.help-layout li::before {
+  content: counter(step);
+  font-weight: 760;
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: #dcff3917;
+  border-radius: 50%;
+  color: var(--lime);
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+}
+.help-layout b {
+  display: block;
+  color: white;
+  font-size: 16px;
+  margin-bottom: 2px;
+}
+.help-layout strong {
+  color: var(--lime);
+}
+.trouble {
+  margin: 22px 0 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #91b6ff12;
+  color: #c3d6ee;
+  font-size: 13px;
+}
+.trouble b {
+  color: white;
+}
+.calibrating {
+  width: min(900px, calc(100% - 36px));
+  padding: 28px 30px;
+}
+.calibrating h2 {
+  margin-bottom: 20px;
+}
+.calibrating .camera-help {
+  position: absolute;
+  right: 76px;
+  top: 22px;
+  margin: 0;
+  background: #b6e5ff0f;
+  border-radius: 24px;
+  padding: 10px 15px;
+}
+.camera-layout {
+  display: grid;
+  grid-template-columns: 1.22fr 1fr;
+  gap: clamp(20px, 3vw, 36px);
+}
+#monitor {
+  border-radius: 14px;
+  background: #050e19;
+  position: relative;
+  overflow: hidden;
+}
+#monitor #tracker {
+  margin: auto;
+  width: min(100%, calc(37svh * var(--video-aspect)));
+  border-radius: 0;
+}
+.calibrating:not(.ready) #monitor #tracker::after {
+  content: '';
+  position: absolute;
+  inset: 7% 29%;
+  --mark: linear-gradient(#e9fcff, #e9fcff);
+  background:
+    var(--mark) left top,
+    var(--mark) left top,
+    var(--mark) right top,
+    var(--mark) right top,
+    var(--mark) left bottom,
+    var(--mark) left bottom,
+    var(--mark) right bottom,
+    var(--mark) right bottom;
+  background-size:
+    18px 3px,
+    3px 18px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 2px #07101f99);
+}
+#monitor #trackInfo {
+  display: none;
+}
+.ready #monitor #trackInfo {
+  display: block;
+}
+.checks {
+  display: flex;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 24px);
+  margin: 14px auto;
+  font-size: 13px;
+  font-weight: 580;
+  color: #ced9e9;
+}
+.checks span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.checks i {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #92a4bc;
+}
+.checks svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+  visibility: hidden;
+}
+.checks .seen {
+  color: var(--lime);
+}
+.checks .seen i {
+  background: var(--lime);
+  border-color: transparent;
+}
+.seen svg {
+  visibility: visible;
+  color: var(--ink);
+}
+.cal-meter {
+  background: #50678285;
+  border-radius: 5px;
+  height: 6px;
+  overflow: hidden;
+}
+.cal-meter div {
+  height: 100%;
+  background: var(--lime);
+  transition: width 80ms linear;
+}
+#calibration {
+  text-align: center;
+  text-wrap: balance;
+  margin: 12px auto 0;
+  min-height: 74px;
+}
+#cue {
+  display: block;
+  font:
+    800 italic clamp(26px, 2.5vw, 31px) / 1.07 'Barlow Condensed',
+    Arial,
+    sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+#cueDetail {
+  margin: 5px 0 0;
+  line-height: 1.4;
+  font-size: 15px;
+}
+#stuck {
+  padding: 10px 14px;
+  margin-top: 12px;
+  background: #91b6ff12;
+  border-radius: 12px;
+}
+#stuck p {
+  margin: 0;
+  font-size: 13px;
+}
+.camera-actions .secondary {
+  font-size: 13px;
+  height: 42px;
+}
+.camera-actions .flat {
+  margin: 14px auto 0;
+  min-height: 28px;
+}
+.camera-actions .setting {
+  padding: 10px 0;
+}
+.camera-actions .segments button {
+  font-size: 13px;
+}
+.camera-actions .primary {
+  margin-top: 12px;
+}
+@media (min-width: 720px) and (max-width: 880px) {
+  .camera-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+  .camera-actions .segments button {
+    font-size: 12px;
+    padding: 8px 9px;
+  }
+  .camera-actions .setting {
+    font-size: 13px;
+  }
+  .checks {
+    font-size: 12px;
+    gap: 12px;
+  }
+}
+@media (max-width: 719px) {
+  .calibrating {
+    width: min(460px, calc(100% - 20px));
+    padding: 20px;
+    max-height: 96svh;
+  }
+  .calibrating h2 {
+    margin: 7px 0 12px;
+    font-size: 28px;
+  }
+  .calibrating .camera-help {
+    font-size: 12px;
+    background: none;
+    top: 10px;
+    right: 54px;
+    padding: 7px 0;
+    gap: 4px;
+  }
+  .calibrating .close {
+    top: 10px;
+    right: 10px;
+  }
+  .camera-layout {
+    display: block;
+  }
+  #monitor #tracker {
+    width: min(100%, calc(29svh * var(--video-aspect)));
+  }
+  .checks {
+    font-size: 12px;
+    gap: 13px;
+    margin: 10px auto;
+  }
+  .checks span {
+    gap: 4px;
+  }
+  #calibration {
+    margin: 9px auto 12px;
+    min-height: 0;
+  }
+  #cueDetail {
+    font-size: 14px;
+  }
+  .camera-actions .setting {
+    padding: 5px 0;
+  }
+  .camera-actions .segments button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .camera-actions .primary {
+    height: 46px;
+    margin-top: 8px;
+  }
+  .camera-actions .secondary {
+    margin-top: 8px;
+  }
+  #trial {
+    margin-top: 14px;
+  }
+  .help-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  #calibrationHelp {
+    max-width: 480px;
+    padding: 20px;
+    max-height: 96svh;
+  }
+  #calibrationHelp h2 {
+    font-size: 29px;
+    margin: 8px 0 14px;
+  }
+  #calibrationHelp .close {
+    top: 12px;
+    right: 12px;
+  }
+  .stance {
+    height: min(19svh, 160px);
+    width: 100%;
+  }
+  .help-layout li + li {
+    margin-top: 12px;
+  }
+  .help-layout b {
+    font-size: 15px;
+  }
+  .help-layout ol {
+    font-size: 13px;
+  }
+  .trouble {
+    margin-top: 14px;
+  }
+  #calibrationHelp .primary {
+    margin-top: 14px;
+    height: 44px;
+  }
+}
+@media (max-width: 390px) {
+  .calibrating {
+    padding: 18px 13px;
+  }
+  .calibrating .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .calibrating .camera-help {
+    top: 8px;
+    right: 50px;
+  }
+  .camera-actions .segments button {
+    padding: 7px 6px;
+  }
+  .checks {
+    gap: 9px;
+    font-size: 11px;
+  }
+  .camera-actions .secondary {
+    gap: 6px;
+  }
+}
+@media (max-height: 540px) and (min-width: 720px) {
+  .calibrating {
+    padding: 15px 20px;
+    max-height: 97svh;
+  }
+  .calibrating h2 {
+    font-size: 26px;
+    margin: 6px 0 10px;
+  }
+  .calibrating .camera-help,
+  .calibrating .close {
+    top: 12px;
+  }
+  .camera-actions .setting {
+    padding: 3px 0;
+  }
+  .camera-actions .primary,
+  .camera-actions .secondary {
+    height: 38px;
+    margin-top: 6px;
+  }
+  .camera-actions .flat {
+    margin-top: 6px;
+  }
+  .checks {
+    margin: 7px auto;
+  }
+  #cue {
+    font-size: 24px;
+  }
+  #cueDetail {
+    font-size: 13px;
+  }
+  #calibration {
+    min-height: 0;
+  }
+}
+
+#modal:has(.camera-help):not(.calibrating) .setting {
+  padding: 8px 0;
+}
+#modal:has(.camera-help):not(.calibrating) .primary {
+  margin-top: 12px;
+}
+#trial {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #cae0f021;
+}
+@media (max-height: 540px) and (min-width: 720px) {
+  .calibrating #trial {
+    display: none;
+  }
+}
+@media (max-width: 719px) {
+  #trial {
+    margin-top: 12px;
+    padding-top: 8px;
+  }
+  .trialCourt {
+    height: 42px;
+    width: 47px;
+  }
+  .camera-actions .flat {
+    margin-top: 8px;
+  }
+}

@@ -1,5 +1,6 @@
 import { Motion, locateRacket, bodyControls, handTarget } from './motion.js'
 import { clamp, homeZ } from './tennis.js'
+import { inspectPose, SteadyPose } from './calibration.js'
 
 let modelPromise
 function getModel() {
@@ -38,15 +39,20 @@ export class Tracker {
   }
   recenter() {
     this.raised = 0
+    this.lastSeen = -Infinity
     this.motion = new Motion()
-    this.stable = []
+    this.hold = new SteadyPose()
+    this.issue = 'missing'
+    this.checks = {}
+    this.visible = false
+    this.overlay.getContext('2d').clearRect(0, 0, this.overlay.width, this.overlay.height)
     this.ready = false
     this.position = 0
     this.depth = homeZ
     this.target = null
     this.pose = null
   }
-  async start(hand) {
+  async start(hand, onStream) {
     this.stop()
     this.hand = hand
     const token = this.token
@@ -58,6 +64,7 @@ export class Tracker {
       stream.getTracks().forEach((t) => t.stop())
       return
     }
+    onStream?.()
     const video = this.video
     video.srcObject = stream
     const [model] = await Promise.all([getModel(), video.play()])
@@ -65,14 +72,16 @@ export class Tracker {
     this.model = model
     const aspect = video.videoWidth / video.videoHeight
     this.box.style.aspectRatio = aspect
+    this.box.style.setProperty('--video-aspect', String(aspect))
     this.buffer.width = this.overlay.width = 384
     this.buffer.height = this.overlay.height = Math.round(384 / aspect)
     this.active = true
     this.lastFrame = -1
+    this.lastTime = performance.now() - 50
+    this.failure = null
     stream.getVideoTracks()[0].addEventListener('ended', () => {
       if (this.token !== token) return
-      this.lost()
-      this.info.textContent = 'Camera disconnected'
+      this.fail('disconnected')
     })
     this.loop()
   }
@@ -84,66 +93,72 @@ export class Tracker {
       this.lastFrame = video.currentTime
       this.lastTime = now
       try {
+        this.stalled = false
         const res = this.model.detectForVideo(video, now)
         this.process(res.landmarks[0], now)
       } catch (error) {
         console.warn(error)
-        this.lost()
-        this.info.textContent = 'Tracking unavailable'
+        modelPromise = null
+        this.fail('unavailable')
         return
       }
-    } else if (now - this.lastTime > 600 && this.visible) this.lost()
-    this.frame = requestAnimationFrame(this.loop)
+    } else if (now - this.lastTime > 1800) {
+      // Moving a video between the setup dialog and court can pause playback.
+      if (!this.stalled) {
+        this.stalled = true
+        if (video.paused) video.play().catch(() => {})
+        this.lost('frozen')
+      }
+    } else if (now - this.lastTime > 600 && this.visible) this.lost('missing')
+    if (!this.failure) this.frame = requestAnimationFrame(this.loop)
   }
-  lost() {
+  fail(issue) {
+    this.failure = issue
+    cancelAnimationFrame(this.frame)
+    this.lost(issue)
+  }
+  lost(issue, checks = {}) {
+    this.issue = issue
+    this.checks = checks
     this.visible = false
     this.raised = 0
-    this.stable = []
+    this.overlay.getContext('2d').clearRect(0, 0, this.overlay.width, this.overlay.height)
     this.pose = null
     this.target = null
     this.motion.history = []
-    this.info.textContent = 'Looking for player'
-    this.update(0)
+    this.info.textContent = this.failure || issue === 'frozen' ? 'Camera interrupted' : 'Looking for player'
+    this.update(this.ready ? 0 : this.hold.progress, 0)
   }
   process(landmarks, now) {
     const w = this.buffer.width,
       h = this.buffer.height
     const overlay = this.overlay.getContext('2d')
-    overlay.clearRect(0, 0, w, h)
     const right = this.hand === 'right',
       wi = right ? 16 : 15,
       ei = wi - 2
-    if (
-      !landmarks ||
-      [0, 11, 12, 23, 24, wi].some(
-        (i) =>
-          landmarks[i].visibility < 0.44 ||
-          landmarks[i].x < 0 ||
-          landmarks[i].x > 1 ||
-          landmarks[i].y < 0 ||
-          landmarks[i].y > 1,
-      )
-    ) {
-      return this.lost()
+    const frame = inspectPose(landmarks, this.hand, w, h, this.ready)
+    const baseline = !this.ready && this.hold.observe(frame, now)
+    if (frame.issue) {
+      // Ignore a momentary dropout visually. Never infer a swing or a
+      // hands-free start across the gap.
+      this.raised = 0
+      this.motion.history = []
+      if (now - this.lastSeen < 160) return
+      return this.lost(frame.issue, frame.checks)
     }
+    overlay.clearRect(0, 0, w, h)
+    this.lastSeen = now
+    this.issue = null
+    this.checks = frame.checks
+    this.visible = true
     const p = landmarks.map((l) => ({ x: (1 - l.x) * w, y: l.y * h, z: l.z * w }))
     const chest = (p[11].x + p[12].x) / 2,
       hips = (p[23].x + p[24].x) / 2
-    const mid = (chest + hips) / 2
-    const width = Math.abs(p[11].x - p[12].x)
+    const { mid, width, torso } = frame
     const top = (p[11].y + p[12].y) / 2
-    const torso = Math.hypot((p[23].y + p[24].y) / 2 - top, chest - hips)
-    if (!this.ready && (torso < 20 || width < 20 || Math.abs(mid - w / 2) > w * 0.19)) return this.lost()
-    this.visible = true
-    if (!this.ready) {
-      if (this.stable.length && Math.abs(mid - this.stable[0].mid) > width * 0.16) this.stable = []
-      this.stable.push({ mid, width, torso, time: now })
-      if (this.stable.length >= 6 && now - this.stable[0].time > 1050) {
-        this.center = this.stable.reduce((total, x) => total + x.mid, 0) / this.stable.length
-        this.scale = this.stable.reduce((total, x) => total + x.width, 0) / this.stable.length
-        this.rest = this.stable.reduce((total, x) => total + x.torso, 0) / this.stable.length
-        this.ready = true
-      }
+    if (baseline) {
+      Object.assign(this, baseline)
+      this.ready = true
     }
     const span = this.ready ? this.scale : width
     const wrist = p[wi],
@@ -151,7 +166,7 @@ export class Tracker {
     const ctx = this.ctx
     ctx.setTransform(-1, 0, 0, 1, w, 0)
     ctx.drawImage(this.video, 0, 0, w, h)
-    const tip = locateRacket(ctx.getImageData(0, 0, w, h), wrist, elbow, span)
+    const tip = this.ready && locateRacket(ctx.getImageData(0, 0, w, h), wrist, elbow, span)
     const norm = (q) => ({
       x: (q.x - mid) / span,
       y: (q.y - top) / span,
@@ -225,10 +240,7 @@ export class Tracker {
     if (this.ready && landmarks[free].visibility > 0.6 && p[free].y < top - 0.48 * span) {
       this.raised ||= now
     } else this.raised = 0
-    this.update(
-      this.ready ? 1 : clamp((now - this.stable[0].time) / 1050, 0, 0.98),
-      this.raised ? Math.min(1, (now - this.raised) / 1250) : 0,
-    )
+    this.update(this.hold.progress, this.raised ? Math.min(1, (now - this.raised) / 1250) : 0)
   }
   stop() {
     ++this.token
@@ -236,6 +248,8 @@ export class Tracker {
     this.video.srcObject?.getTracks().forEach((t) => t.stop())
     this.video.srcObject = null
     this.active = false
+    this.failure = null
+    this.stalled = false
     this.visible = false
     this.recenter()
   }

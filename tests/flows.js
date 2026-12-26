@@ -42,6 +42,7 @@ await page.route('**/deps/@mediapipe_tasks-vision.js*', (r) =>
     Object.assign(pose[24],{x:.44,y:.78})
     Object.assign(pose[15],{x:.68,y:window.raise?.09:.52})
     Object.assign(pose[16],{x:window.swing?.49:.27,y:.5})
+    if(window.coverWrist) pose[16].visibility=.1
     if(window.approach){
       for(const k of pose) k.x-=.081
       pose[23].y=pose[24].y=.85
@@ -59,7 +60,7 @@ await page.addInitScript(() => {
     const draw = () => canvas.getContext('2d').fillRect(0, 0, 360, 240)
     draw()
     setInterval(draw, 40)
-    return canvas.captureStream(24)
+    return (window.inputStream = canvas.captureStream(24))
   }
 })
 try {
@@ -74,8 +75,41 @@ try {
   await click('[data-key=movement][data-value=auto]')
   await click('.close')
   await act('start')
+  await click('[data-key=hand][data-value=left]')
+  await act('calibration-help')
+  assert.match(await page.innerText('#calibrationHelp'), /left wrist/i)
+  assert.match(await page.innerText('#calibrationHelp'), /right hand above/i)
+  await page.keyboard.press('Escape')
+  await click('[data-key=hand][data-value=right]')
+  await page.evaluate(() => (window.coverWrist = true))
   await act('enable')
+  await waitFor('[data-check=hips].seen')
+  assert.equal(await page.isEnabled('[data-action=confirm]'), false)
+  assert.match(await page.innerText('#cue'), /right wrist/i)
+  await page.evaluate(() => {
+    window.firstStream = window.inputStream
+    window.inputStream.getVideoTracks()[0].dispatchEvent(new Event('ended'))
+  })
+  await waitFor('[data-action=retry]')
+  assert.match(await page.innerText('#cue'), /disconnected/i)
+  await act('retry')
+  await waitFor('[data-check=hips].seen')
+  assert.equal(await page.evaluate(() => window.firstStream.active), false)
+  await act('calibration-help')
+  await page.evaluate(() => {
+    window.coverWrist = false
+    window.raise = true
+  })
   await waitFor('[data-action=confirm]:enabled')
+  await page.waitForTimeout(1450)
+  assert.ok(await page.isVisible('#calibrationHelp'))
+  assert.ok(await page.isHidden('#game'))
+  await page.evaluate(() => (window.raise = false))
+  await click('#calibrationHelp .primary')
+  assert.equal(await page.locator('.checks .seen').count(), 3)
+  assert.equal(await page.getAttribute('.cal-meter', 'aria-valuenow'), '100')
+  console.log('Passed hand-specific help, missing wrist, restart and calibration while reading help')
+  await page.waitForTimeout(250)
   await page.evaluate(() => (window.swing = true))
   await page.waitForFunction(() => document.querySelector('#trialResult').textContent.includes('power'))
   await page.evaluate(() => {

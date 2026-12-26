@@ -141,15 +141,13 @@ kbd {
   border: 1px solid #66809a85;
   border-radius: 5px;
 }
-.waiting,
-.progress {
+.waiting {
   height: 4px;
   background: #d9eeff26;
   overflow: hidden;
   border-radius: 3px;
 }
-.waiting:after,
-.progress div {
+.waiting:after {
   content: '';
   display: block;
   background: var(--lime);
@@ -212,12 +210,6 @@ kbd {
   background: #061221dd;
   color: var(--lime);
   font-size: 12px;
-}
-.progress {
-  margin: 10px 0 0;
-}
-#calibration {
-  font-size: 13px;
 }
 #game {
   position: fixed;
@@ -391,41 +383,6 @@ kbd {
   }
   #alert {
     top: 6%;
-  }
-}
-.calibrating h2 {
-  margin-bottom: 13px;
-  font-size: 32px;
-}
-.calibrating .note {
-  margin: 4px 0;
-}
-.calibrating .primary {
-  margin-top: 14px;
-}
-.calibrating .setting {
-  padding: 7px 0;
-}
-#calibration {
-  font-size: 13px;
-  color: var(--lime);
-}
-@media (max-height: 820px) and (min-width: 500px) {
-  .calibrating {
-    padding: 22px 26px;
-  }
-  .calibrating #monitor {
-    max-width: 320px;
-    margin: auto;
-  }
-  .calibrating .secondary {
-    height: 39px;
-  }
-  .calibrating .primary {
-    height: 46px;
-  }
-  .calibrating .flat {
-    margin-top: 12px;
   }
 }
 /* Match controls */
@@ -738,69 +695,6 @@ kbd {
   top: 17%;
   outline: 1px solid #48f7ff;
   outline-offset: 2px;
-}
-@media (min-width: 700px) and (max-height: 840px) {
-  .calibrating {
-    width: min(790px, 94%);
-    padding: 26px 30px;
-  }
-  .calibrating:open {
-    display: grid;
-    grid-template-columns: 1.04fr 1fr;
-    column-gap: 26px;
-    align-content: center;
-  }
-  .calibrating > .eyebrow,
-  .calibrating > h2 {
-    grid-column: span 2;
-  }
-  .calibrating #monitor {
-    grid-column: 1;
-    grid-row: 3 / span 4;
-    width: 100%;
-    max-width: none;
-    align-self: start;
-    margin: 0;
-  }
-  .calibrating #trial {
-    grid-column: 1;
-    grid-row: 7;
-  }
-  .calibrating .progress {
-    grid-column: 1;
-    grid-row: 8;
-  }
-  .calibrating #calibration {
-    grid-column: 1;
-    grid-row: 9;
-  }
-  .calibrating .setting,
-  .calibrating .note,
-  .calibrating .primary,
-  .calibrating .pair,
-  .calibrating .flat {
-    grid-column: 2;
-  }
-  .calibrating .setting {
-    font-size: 13px;
-  }
-  .calibrating .segments button {
-    font-size: 12px;
-    padding: 8px 10px;
-  }
-  .calibrating .primary {
-    grid-row: 7;
-    align-self: center;
-  }
-  .calibrating .pair {
-    grid-row: 8 / span 2;
-  }
-  .calibrating .flat {
-    grid-row: 10;
-  }
-  .calibrating .secondary {
-    font-size: 13px;
-  }
 }
 /* Pair the score strips with the kits on court. */
 #board {

@@ -12,8 +12,14 @@ First rally
   Automatic will run to the ball while you practice timing and placement.
 * Clear space around you and overhead. Keep away from the laptop. Use
   compact strokes. The game cannot tell if you have room to swing.
-* Choose Enable camera and allow camera access. Face the laptop, keep
-  head, hips and racket hand in view, and hold still for calibration.
+* Open How to calibrate for a picture of the starting stance. Choose
+  Enable camera and allow access. Face the laptop about 2 m (6 ft) away.
+  Center yourself in the brackets. Keep your racket hand slightly away
+  from your waist. When shoulders, hips and wrist have green checks,
+  hold still for a second. No swing is needed. Follow the cue below the
+  preview if the bar stops. Restart camera appears after 12 seconds.
+* When Camera ready appears, press Start match or hold your free hand
+  above your shoulder to start hands-free.
   Try a short swing before starting. A small strip of bright pink tape
   at the racket tip can help tracking. The game also tracks wrist motion.
 * Take small steps sideways, closer to the camera or back to move. The

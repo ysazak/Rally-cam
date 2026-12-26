@@ -52,7 +52,7 @@ try {
   await click('pause')
   await click('recenter')
   await page.waitForFunction(
-    () => document.querySelector('#resetStatus')?.textContent.includes('Centered'),
+    () => document.querySelector('#cue')?.textContent.includes('Centered'),
     {},
     { timeout: 30000 },
   )

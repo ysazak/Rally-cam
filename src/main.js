@@ -1,5 +1,7 @@
 import './style.css'
 import './overlay.css'
+import './camera.css'
+import { cameraCue, calibrationView, helpButton, showCalibrationHelp, trialCourt } from './camera-guide.js'
 import { icon, fillIcons } from './icons.js'
 import {
   Match,
@@ -151,7 +153,7 @@ updateMenu()
 
 function openPanel(type, title, tag, body, dismiss = true) {
   panel = type
-  modal.classList.remove('calibrating')
+  modal.classList.remove('calibrating', 'ready')
   if (trackerBox.parentElement !== document.body) {
     trackerBox.hidden = true
     document.body.append(trackerBox)
@@ -213,28 +215,51 @@ function help() {
   <h3>${icon('HeartPulse')} Practice</h3><p>Train with 12 feeds and review your timing and stroke accuracy, or return as many balls as you can in a timed fitness session.</p></div>${mainAction('close', 'Got it')}`,
   )
 }
+let hintTimer,
+  streamGranted = false
+const guideOptions = () => ({
+  hand: pref.hand,
+  free: pref.hand === 'right' ? 'left' : 'right',
+  next: paused ? 'Resume' : setupPlay ? labels[pref.mode] : 'Use camera',
+  gesture: paused || setupPlay,
+})
+
 function setup(play) {
+  clearTimeout(hintTimer)
+  hintTimer = null
   tracker.raised = 0
   trial = null
   setupPlay = play
   const live = tracker.active
-  openPanel(
-    'setup',
-    live ? 'Find your position' : 'Camera setup',
-    modes[pref.mode],
-    `
+  const fallback = matchMedia('(pointer:coarse)').matches ? 'touch' : 'keyboard'
+  const { next } = guideOptions()
+  const controls = `
+    ${movementOptions()}
+    ${live ? '' : `<p class="note">${pref.movement === 'manual' ? 'Take small steps sideways, forward or back.' : 'Automatic footwork moves you to the ball.'} ${pref.aiming === 'hand' ? 'Steer with your free hand at chest height. Raise it for depth, lower for a short shot.' : 'Swing left or right to steer. Swing faster for depth.'}</p>`}
+    ${connectError ? `<p class="error" role="alert">${connectError}</p>` : ''}
+    ${connecting ? `<div class="waiting"></div><p id="connecting" role="status">${streamGranted ? 'Camera connected. Loading motion tracking…' : 'Choose Allow in your browser’s camera prompt.'}</p>` : ''}
+    ${live ? mainAction(paused ? 'resume' : 'confirm', next) : action('enable', connecting ? 'Connecting…' : connectError ? 'Try camera again' : 'Enable camera', 'Video', 'primary')}
     ${
       live
-        ? '<div id="monitor"></div><div id="trial"><div class="trialCourt"><i id="trialPlayer"></i><i id="trialAim"></i></div><div><strong id="trialResult">Try a compact swing</strong><small>White is you · Cyan is your aim</small></div></div><div class="progress"><div></div></div><p id="calibration" role="status">Stand centered and hold still.</p>'
-        : `<p>Face your laptop with your head, hips and racket hand in view. Clear space around you and overhead for a safe swing.</p>
-    <div class="privacy">${icon('ShieldCheck')} Video is processed on this device only.</div>`
+        ? `<div class="pair">${action('reset', 'Recenter', 'Focus')}${action('disable', 'Turn off', 'VideoOff')}</div>
+      <div id="stuck" hidden><p>Still waiting? Check the framing guide or restart your camera.</p>
+      ${action('retry', 'Restart camera', 'RefreshCw')}</div>`
+        : ''
     }
-    ${movementOptions()}
-    <p class="note">${pref.movement === 'manual' ? 'Take small steps sideways, forward or back.' : 'Automatic footwork moves you to the ball.'} ${pref.aiming === 'hand' ? 'Steer with your free hand at chest height. Raise it for depth, lower for a short shot.' : 'Swing left or right to steer. Swing faster for depth.'} A level stroke drives flat. Lift for topspin or a lob, cut down for slice.</p>
-    ${connectError ? `<p class="error" role="alert">${connectError}</p>` : ''}
-    ${live ? mainAction('confirm', play ? labels[pref.mode] : 'Use camera') : action('enable', connecting ? 'Connecting…' : connectError ? 'Try camera again' : 'Enable camera', 'Video', 'primary')}
-    ${live ? `<div class="pair">${action('reset', 'Recenter', 'Focus')}${action('disable', 'Turn off', 'VideoOff')}</div>` : ''}
-    ${play ? action('keyboard', matchMedia('(pointer:coarse)').matches ? 'Play with touch' : 'Play with keyboard', 'Keyboard', 'flat') : ''}`,
+    ${play ? action(paused ? 'switch' : 'keyboard', (paused ? 'Use ' : 'Play with ') + fallback, 'Keyboard', 'flat') : ''}
+    ${paused ? action('home', 'Main menu', 'ArrowLeft', 'flat') : ''}`
+  openPanel(
+    'setup',
+    live ? (paused ? 'Recenter camera' : 'Camera calibration') : 'Camera setup',
+    modes[pref.mode],
+    `${helpButton}
+    ${
+      live
+        ? `<div class="camera-layout">${calibrationView(pref.hand)}<div class="camera-actions">${controls}${trialCourt}</div></div>`
+        : `<p>Face the camera with your head, hips and racket hand in view. Hold still for one second. Clear space around you and overhead before swinging.</p>
+      <div class="privacy">${icon('ShieldCheck')} Video is processed on this device only.</div>${controls}`
+    }`,
+    !paused,
   )
   if (live) {
     modal.classList.add('calibrating')
@@ -243,9 +268,25 @@ function setup(play) {
     refreshCalibration()
   } else $('[data-action=enable]').disabled = connecting
 }
+
 function refreshCalibration(raised = 0) {
   if (panel !== 'setup' || !$('#monitor')) return
   const ready = tracker.ready && tracker.visible
+  const { next, free, gesture } = guideOptions()
+  const readingHelp = $('#calibrationHelp').open
+  if (readingHelp) tracker.raised = raised = 0
+  const stuck = $('#stuck')
+  if (ready) {
+    clearTimeout(hintTimer)
+    hintTimer = null
+    stuck.hidden = true
+  } else if (tracker.failure || tracker.stalled) {
+    stuck.hidden = false
+  } else if (!hintTimer) {
+    hintTimer = setTimeout(() => {
+      if (stuck.isConnected && !(tracker.ready && tracker.visible)) stuck.hidden = false
+    }, 12000)
+  }
   $('#trial').hidden = !ready
   if (ready) {
     const player = $('#trialPlayer')
@@ -263,44 +304,74 @@ function refreshCalibration(raised = 0) {
         : 'Try a compact swing',
     )
   }
-  $('[data-action=confirm]').disabled = !ready
-  $('.progress div').style.width = (raised || progress) * 100 + '%'
-  const free = pref.hand === 'right' ? 'left' : 'right'
-  const hint = setupPlay
-    ? 'Ready. Hold your ' + free + ' hand above your shoulder to start.'
-    : 'Calibrated. You’re ready to play.'
-  setText(
-    $('#calibration'),
-    !tracker.visible
-      ? 'Center your head, hips and racket hand in view.'
-      : ready
-        ? hint
-        : 'Face the camera and hold still in the center.',
-  )
-  if (ready && setupPlay && raised === 1) startMatch('camera')
+  $('.camera-actions .primary').disabled = !ready
+  $('[data-action=reset]').disabled = !!tracker.failure || tracker.stalled
+  modal.classList.toggle('ready', ready)
+  for (const item of modal.querySelectorAll('[data-check]')) {
+    const seen = !!tracker.checks[item.dataset.check]
+    if (item.classList.contains('seen') !== seen || !item.hasAttribute('aria-label')) {
+      item.classList.toggle('seen', seen)
+      item.setAttribute('aria-label', item.textContent + (seen ? ' detected' : ' missing'))
+    }
+  }
+  const starting = ready && gesture && raised > 0
+  const meter = $('.cal-meter')
+  const percent = Math.floor((starting ? raised : progress) * 100)
+  meter.setAttribute('aria-label', starting ? 'Hand raised' : 'Calibration')
+  meter.setAttribute('aria-valuenow', percent)
+  meter.firstElementChild.style.width = percent + '%'
+  const [title, detail] = !ready
+    ? cameraCue(tracker.failure || tracker.issue, pref.hand)
+    : starting
+      ? [paused ? 'Resuming…' : 'Starting…', `Keep your ${free} hand raised until the bar fills.`]
+      : [
+          paused ? 'Centered and ready' : 'Camera ready',
+          `Press ${next}${gesture ? ` or hold your ${free} hand above your shoulder` : ''}.`,
+        ]
+  setText($('#cue'), title)
+  setText($('#cueDetail'), detail)
+  if (ready && gesture && raised === 1) paused ? resume() : startMatch('camera')
 }
+
 async function connect() {
-  connectError = ''
+  disconnect()
   connecting = true
+  streamGranted = false
   setup(setupPlay)
-  const id = ++session
+  const id = session
+  let timer
   try {
-    await tracker.start(pref.hand)
+    await Promise.race([
+      tracker.start(pref.hand, () => {
+        streamGranted = true
+        setText($('#connecting'), 'Camera connected. Loading motion tracking…')
+      }),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new DOMException('Camera setup timed out', 'TimeoutError')), 30000)
+      }),
+    ])
   } catch (e) {
     if (id !== session) return
     console.warn(e)
     tracker.stop()
+    const messages = {
+      NotAllowedError:
+        'Camera access was blocked. Allow camera access in your browser’s site settings, then try again.',
+      NotFoundError: 'No camera found. Check your webcam connection.',
+      NotReadableError: 'Your camera is busy. Close other camera apps and try again.',
+      TimeoutError: streamGranted
+        ? 'Motion tracking took too long to load. Check your connection and try again.'
+        : 'No camera permission received. Allow access in the browser’s site settings and try again.',
+    }
     connectError =
-      e.name === 'NotAllowedError'
-        ? 'Camera access was blocked. Allow camera access in your browser’s site settings, then try again.'
-        : e.name === 'NotFoundError'
-          ? 'No camera found. Check your webcam connection.'
-          : e.name === 'NotReadableError'
-            ? 'Your camera is busy. Close other camera apps and try again.'
-            : 'Camera tracking could not start. Check camera access and reload this page in a current browser.'
+      messages[e.name] ||
+      'Camera tracking could not start. Check camera access and reload this page in a current browser.'
+  } finally {
+    clearTimeout(timer)
   }
   if (id === session) {
     connecting = false
+    tracker.hand = pref.hand
     updateTools()
     setup(setupPlay)
   }
@@ -318,19 +389,13 @@ function onTracking(value, raised) {
   progress = value
   if (panel === 'setup') refreshCalibration(raised)
   if (tracker.visible) trackingSince = performance.now()
-  if (panel === 'pause' && $('#resetStatus')) {
-    setText(
-      $('#resetStatus'),
-      tracker.ready ? 'Centered. Raise your free hand to resume.' : 'Hold still at center to calibrate.',
-    )
-    if (tracker.ready && tracker.visible && raised === 1) resume()
-  }
   if (panel === 'pause' && $('#lost')) {
     setText(
       $('#lost'),
       tracker.visible
         ? 'Back in view. Hold your free hand up to resume.'
-        : 'Move back into view to continue. Keep your head, hips and racket hand visible.',
+        : cameraCue(tracker.failure || tracker.issue, pref.hand).join('. ') +
+            ' Use Recenter for camera setup.',
     )
     if (tracker.visible && raised === 1) resume()
   }
@@ -338,6 +403,10 @@ function onTracking(value, raised) {
 function close() {
   if (panel === 'pause') {
     resume()
+    return
+  }
+  if (panel === 'setup' && paused) {
+    if (tracker.ready && tracker.visible) resume()
     return
   }
   if (panel === 'setup') disconnect()
@@ -740,7 +809,8 @@ document.addEventListener('click', (e) => {
       break
     case 'pref':
       pref[key] = key === 'sound' ? value === 'true' : value
-      if (key === 'hand' && tracker.active) {
+      if (key === 'hand' && tracker.active && tracker.hand !== value) {
+        progress = 0
         tracker.hand = value
         tracker.recenter()
       }
@@ -758,19 +828,23 @@ document.addEventListener('click', (e) => {
     case 'start':
       setup(true)
       break
+    case 'retry':
     case 'enable':
       connect()
       break
+    case 'calibration-help':
+      tracker.raised = 0
+      showCalibrationHelp(guideOptions())
+      break
     case 'recenter':
-      tracker.recenter()
-      $('#lost')?.remove()
-      if (!$('#resetStatus'))
-        $('#heading').insertAdjacentHTML(
-          'afterend',
-          '<p id="resetStatus" role="status">Hold still at center to calibrate.</p>',
-        )
+      if (!tracker.failure) tracker.recenter()
+      progress = 0
+      setup(true)
       break
     case 'reset':
+      clearTimeout(hintTimer)
+      hintTimer = null
+      $('#stuck').hidden = true
       trial = null
       tracker.recenter()
       progress = 0
@@ -781,7 +855,9 @@ document.addEventListener('click', (e) => {
       setup(setupPlay)
       break
     case 'confirm':
-      setupPlay ? startMatch('camera') : hidePanel()
+      if (!tracker.ready || !tracker.visible) return
+      if (setupPlay) startMatch('camera')
+      else hidePanel()
       break
     case 'keyboard':
       startMatch('keyboard')
