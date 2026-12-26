@@ -1,0 +1,8 @@
+<svg viewBox="0 0 90 66" xmlns="http://www.w3.org/2000/svg" fill="#dcff39">
+<defs><mask id="seams">
+<circle cx="56" cy="33" r="31.5" fill="#fff"/>
+<path d="M24 37Q64 31 52 -2M60 68Q47 39 89 27" stroke="#000" fill="none" stroke-width="4.3"/>
+</mask></defs>
+<path d="M11 18L36 14 29 22zM0 34L27 29 26 37zM7 48L29 43 34 52z"/>
+<circle cx="56" cy="33" r="32" mask="url(#seams)"/>
+</svg>

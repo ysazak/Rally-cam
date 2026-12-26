@@ -1,0 +1,13 @@
+node_modules/
+dist/
+public/wasm/
+.vercel/
+.env*
+scratch/
+generated_images/
+shared/
+library-files/
+*.zip
+RallyCam*.html
+RallyCam*-Court.jpg
+RallyCam*-Rally.mp4

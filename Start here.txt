@@ -1,0 +1,56 @@
+RALLYCAM 3
+==========
+
+Extract the ZIP and open RallyCam-3.html in a recent Chrome or Edge browser.
+The game includes its own court, sounds and camera model. It runs locally
+and needs no account or internet connection.
+
+First rally
+-----------
+* Choose Quick Match, then change the computer level with the arrows.
+* Choose your racket hand and select Manual for full footwork control.
+  Automatic will run to the ball while you practice timing and placement.
+* Clear space around you and overhead. Keep away from the laptop. Use
+  compact strokes. The game cannot tell if you have room to swing.
+* Choose Enable camera and allow camera access. Face the laptop, keep
+  head, hips and racket hand in view, and hold still for calibration.
+  Try a short swing before starting. A small strip of bright pink tape
+  at the racket tip can help tracking. The game also tracks wrist motion.
+* Take small steps sideways, closer to the camera or back to move. The
+  white brackets suggest a position for receiving the ball.
+* Move your free hand across your chest to aim the cyan target. Lift for
+  depth or lower for a shorter shot. Lower your hand past your waist to
+  hold the aim. You can also choose Swing aiming in Settings.
+* Start with the racket to one side. Swing toward the center as the
+  timing bar enters its white section. A level swing drives flat. Lift
+  for topspin, lift more steeply to lob, or cut downward for slice.
+  Select a shot at the bottom to lock it. Select it again to unlock.
+* The computer serves every point. Stand behind the first bounce. You
+  can approach the net and volley subsequent shots. Pause to recenter.
+
+Keyboard
+--------
+Move with WASD. Aim with the arrow keys. Use 1 through 4 to choose a
+shot. Space swings. Hold Shift for power or Q for a soft touch. M toggles
+footwork, G toggles the guide, and Escape pauses. You can also drag on
+your side to move and click or tap the far court to hit toward that spot.
+
+Camera and privacy
+------------------
+Video is analyzed on this device. The game never records or uploads it.
+A single webcam can only estimate strokes, movement and spin. The speed
+after a hit is the simulated ball speed. It is not a racket measurement.
+Choose Main menu to release the camera after a match.
+
+If local files cannot access the camera
+---------------------------------------
+Make sure camera access is allowed in both your system and browser. If
+your browser blocks cameras for files, use a local server. With Python 3
+installed, open a terminal in this extracted folder and run the command
+for your platform.
+
+Windows          py -m http.server 5050 --bind 127.0.0.1
+macOS or Linux   python3 -m http.server 5050 --bind 127.0.0.1
+
+Open http://127.0.0.1:5050/RallyCam-3.html in Chrome or Edge.
+Keep the terminal open while playing. Press Ctrl+C to stop the server.

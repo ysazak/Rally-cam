@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071221" />
+    <meta
+      name="description"
+      content="Play motion-controlled tennis against a computer opponent with your camera, or jump in with a keyboard."
+    />
+    <title>RallyCam — Motion Tennis</title>
+    <link rel="icon" href="/ball.svg" />
+    <link rel="preload" href="/sunset.png" as="image" />
+  </head>
+  <body>
+    <main id="menu">
+      <div class="backdrop"></div>
+      <div id="tools">
+        <button id="camera" class="glass pill" data-action="camera"></button>
+        <button id="sound" class="glass round" data-action="sound"></button>
+        <button class="glass round" data-action="settings" title="Settings" aria-label="Settings">
+          <i data-icon="Settings"></i>
+        </button>
+      </div>
+      <section class="selection" aria-label="Play tennis">
+        <h1 class="logo" aria-label="RallyCam">
+          <img src="/ball.svg" alt="" /><span>RALLY<b>CAM</b></span>
+        </h1>
+        <div class="label" id="mode-label">Game mode</div>
+        <div id="modes" role="group" aria-labelledby="mode-label"></div>
+        <div class="label" id="level-label">AI opponent</div>
+        <div id="options"></div>
+        <button class="primary" id="start" data-action="start"></button>
+      </section>
+      <button id="help" class="glass pill" data-action="help">
+        <i data-icon="CircleHelp"></i>How to play
+      </button>
+    </main>
+    <main id="game" hidden>
+      <div id="court"></div>
+      <div id="board" class="glass"></div>
+      <div id="game-tools">
+        <button class="glass pill" id="footwork" data-action="footwork" title="Switch movement (M)"></button>
+        <button
+          class="glass round"
+          id="guide"
+          data-action="guide"
+          title="Shot guide (G)"
+          aria-label="Shot guide"
+        >
+          <i data-icon="Crosshair"></i>
+        </button>
+        <button class="glass round" data-action="pause" title="Pause (Esc)" aria-label="Pause">
+          <i data-icon="Pause"></i>
+        </button>
+      </div>
+      <div id="alert" role="status"></div>
+      <div id="coach"></div>
+      <div id="shotbar" role="group" aria-label="Shot type"></div>
+      <div id="power">
+        <span>Power</span><strong></strong>
+        <div><i></i></div>
+      </div>
+      <div id="shot"></div>
+      <div id="feed"></div>
+    </main>
+    <dialog id="modal" aria-labelledby="heading"></dialog>
+    <div id="tracker" hidden>
+      <video muted playsinline></video>
+      <canvas></canvas>
+      <div id="trackInfo"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
